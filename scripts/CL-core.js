@@ -217,8 +217,8 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
          * into a URL object. Handle case of applying a BaseURL prefix
          * if protocol/host is missing */
         if (typeof url == "string") {
-            if ( url.startsWith("/") && self.BaseURL !== undefined) {
-                url = new URL(self.BaseURL + url);
+            if ( url.startsWith("/") && self.FeedsBaseURL !== undefined) {
+                url = new URL(self.FeedsBaseURL + url);
             } else {
                 url = new URL(url);
             }

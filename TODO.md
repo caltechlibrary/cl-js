@@ -18,7 +18,7 @@ Someday, Maybe
 
 ## GitHub
 
-- [ ] issue #3 cl.BaseURL
+- [x] issue #3 cl.BaseURL (fixed: the widget now sets cl.FeedsBaseURL, developer mode uses the page origin)
       I was doing some testing and wanted to set the url to our S3 test bucket
 
       cl.BaseURL gets set by the widget here: https://github.com/caltechlibrary/cl-js/blob/9cff436c886514d9af4834cf3314b153b168d6ec/scripts/CL-BuilderWidget.js#L371

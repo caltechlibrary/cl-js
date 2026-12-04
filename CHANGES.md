@@ -19,6 +19,11 @@ The legacy JavaScript (pre-ES6) has been maintained in the "scripts" folder.
 + Fixed the DOI media test to expect the current CaltechDATA (InvenioRDM) file URL.
 + Added `CL-doi-media_test.ts` (offline, `deno task CL-doi-media_test.ts`).
 
+### Legacy scripts, other changes
+
++ Issue #3: the search widget's generated code set `cl.BaseURL`, which nothing read. It now sets `cl.FeedsBaseURL`, the property the feeds functions use: the production feeds site normally, or the page's own origin in developer mode (e.g. a test bucket). `CL.httpPost` now uses `FeedsBaseURL` as well, so no script uses `BaseURL`.
++ `CL-core.js`, `CL-feeds.js` and `CL-feeds-ui.js` were brought in line with the production copies on feeds.library.caltech.edu, and `scripts/CL.js` is again built from the parts (`make scripts/CL.js`, configuration in `scripts/CL-config.js`).
+
 Version 0.2.1
 -------------
 
