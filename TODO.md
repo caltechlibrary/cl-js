@@ -27,6 +27,7 @@ Someday, Maybe
 
       It's not that bad to modify CL.js for testing, and I think we can just delete the portion of the widget code that sets cl.BaseURL.  We could also create a method to update the base url (or whatever would make sense for javascript).
 - [ ] issue #5 Webcomponents for common bibliographic elements
+      Moved to CL-Web-Components: https://github.com/caltechlibrary/CL-web-components/issues/60
       W3C Web components can be used for both display and form elements.   In terms of display having some web components handle common data shapes like creators (e.g. given_name, family_name, ORCID) could be highly useful for both Feeds and the Widget builder output.
 
           + MDN site on Web Components: https://developer.mozilla.org/en-US/docs/Web/Web_Components

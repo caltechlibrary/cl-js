@@ -18,7 +18,7 @@
       "name": "https://orcid.org/0000-0003-0900-6903"
     }
   ],
-  "dateModified": "2025-04-23",
+  "dateModified": "2026-12-04",
   "datePublished": "2025-04-23",
   "description": "CL-js provide TypeScript and JavaScript objects for working with metadata content provided by Caltech Library on <https://feeds.library.caltech.edu>.\n\nThe modules provided enable easy integration of bibliographic data for Caltech People and Groups on websites.",
   "keywords": [
@@ -33,9 +33,9 @@
     "GNU Make >= 3",
     "Pandoc >= 3.9"
   ],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "developmentStatus": "active",
   "issueTracker": "https://github.com/caltechlibrary/cl-js/issues",
   "downloadUrl": "https://github.com/caltechlibrary/cl-js/releases/",
-  "releaseNotes": "v1 of CL-js is the first version written in TypeScript. The TypeScript is transpiled into JavaScripts and is available at <https://feeds.library.caltech.edu/modules/>.\n\nLegacy JavaScript, while still available in the \"scripts\" directory, is depricated. This includes the fomer \"ui\" JavaScript includes. Moving foward the UI elements are being developed in the [CL-web-components](https://software.library.caltech.edu/CL-web-components) project. These will become available on <https://feeds.library.caltech.edu> at somepoint in the future.\n\nWith this release of CL-js both evergreen browsers and JavaScript/TypeScript runtimes are targeted. Development takes place using Deno 2 and testing is done using Firefox."
+  "releaseNotes": "v1.0.1 is a patch release of the legacy JavaScript in the \"scripts\" directory. The DOI video player (CL-doi-media.js) now has a declarative `data-doi-video` mode that works with deferred scripts, uses a native HTML5 video element, and retries once when a cached CaltechDATA redirect has expired (issue #7). The search widget now sets `FeedsBaseURL` instead of the unused `BaseURL` (issue #3). The year jump list wraps when a publication history is long (issue #6). The legacy `CL-core.js`, `CL-feeds.js` and `CL-feeds-ui.js` were brought in line with the copies in production on <https://feeds.library.caltech.edu>, and `scripts/CL.js` is built from the parts again.\n\nv1 of CL-js is the first version written in TypeScript. The TypeScript is transpiled into JavaScripts and is available at <https://feeds.library.caltech.edu/modules/>.\n\nLegacy JavaScript, while still available in the \"scripts\" directory, is depricated. This includes the fomer \"ui\" JavaScript includes. Moving foward the UI elements are being developed in the [CL-web-components](https://software.library.caltech.edu/CL-web-components) project. These will become available on <https://feeds.library.caltech.edu> at somepoint in the future.\n\nWith this release of CL-js both evergreen browsers and JavaScript/TypeScript runtimes are targeted. Development takes place using Deno 2 and testing is done using Firefox."
 }

@@ -10,7 +10,7 @@
     "use strict";
     /* CL is our containing our configuration for the feeds services */
     window.CL = {
-    	"Version": "1.0.0",
+    	"Version": "1.0.1",
 	"FeedsBaseURL": "https://feeds.library.caltech.edu"
     };
 }(document, window));

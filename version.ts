@@ -1,8 +1,8 @@
 // cl-js version and license information.
 
-export const version: string = '1.0.0',
-releaseDate: string = '2025-04-23',
-releaseHash: string = '7664bb8',
+export const version: string = '1.0.1',
+releaseDate: string = '2026-12-04',
+releaseHash: string = 'f4571a5',
 licenseText: string = `
 Copyright (c) 2025, Caltech
 All rights not granted herein are expressly reserved by Caltech.

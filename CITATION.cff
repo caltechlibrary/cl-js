@@ -3,9 +3,10 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: cl-js
-abstract: "CL-js provide TypeScript and JavaScript objects for working with metadata content provided by Caltech Library on <https://feeds.library.caltech.edu>.
+abstract: |-
+  CL-js provide TypeScript and JavaScript objects for working with metadata content provided by Caltech Library on <https://feeds.library.caltech.edu>.
 
-The modules provided enable easy integration of bibliographic data for Caltech People and Groups on websites."
+  The modules provided enable easy integration of bibliographic data for Caltech People and Groups on websites.
 authors:
   - family-names: Doiel
     given-names: Robert
@@ -17,7 +18,7 @@ contacts:
     given-names: 
 
 repository-code: "https://github.com/caltechlibrary/cl-js"
-version: 1.0.0
+version: 1.0.1
 date-released: 2025-04-23
 
 license-url: "https://github.com/caltechlibrary/cl-js/blob/main/LICENSE"

@@ -1,14 +1,12 @@
 Change log for REPOSITORY
 =========================
 
-Version 1.0.0
+Version 1.0.1
 -------------
 
-This is a major reorginization of the code provide with CL-js. This project was rewritten in TypeScript and split into two modules, CL-core and CL-feeds. The old *-ui.js has be removed from this project.  There is a new project called [CL-web-components](https://software.library.caltech.edu/CL-web-components) which will be providing the user interface functionality previously supplied by CL-js.
+Patch release of the legacy (pre-ES6) JavaScript in the "scripts" folder. The TypeScript modules are unchanged apart from the year jump list in `CL-feeds-ui.ts`.
 
-The legacy JavaScript (pre-ES6) has been maintained in the "scripts" folder.
-
-### Legacy scripts/CL-doi-media.js
+### DOI video player, scripts/CL-doi-media.js
 
 + Added a declarative mode. An element with a `data-doi-video` attribute (plus optional `data-doi-video-item`, `data-doi-video-width` and `data-doi-video-height`) is rendered as a player when the page has finished loading, so no inline script is needed and `<script defer>` works. `CL.doi_video_init()` renders elements added later.
 + `CL.doi_video_player()` now builds a native HTML5 `<video controls>` with DOM calls instead of assigning `innerHTML`; the video.js CDN scripts it tried to load via `innerHTML` never ran and are no longer referenced.
@@ -19,11 +17,18 @@ The legacy JavaScript (pre-ES6) has been maintained in the "scripts" folder.
 + Fixed the DOI media test to expect the current CaltechDATA (InvenioRDM) file URL.
 + Added `CL-doi-media_test.ts` (offline, `deno task CL-doi-media_test.ts`).
 
-### Legacy scripts, other changes
+### Other legacy script changes
 
 + Issue #3: the search widget's generated code set `cl.BaseURL`, which nothing read. It now sets `cl.FeedsBaseURL`, the property the feeds functions use: the production feeds site normally, or the page's own origin in developer mode (e.g. a test bucket). `CL.httpPost` now uses `FeedsBaseURL` as well, so no script uses `BaseURL`.
 + Issue #6: the year jump list in `CL-feeds-ui.js` (and the `CL-feeds-ui.ts` port) appended its links with nothing between them, so a long publication history could not wrap and ran off the page. A space is now inserted between the links. Class names and markup are unchanged, so existing embed CSS keeps working. Turning the list into a `ul`/`li` for accessibility is left for later because it would need matching changes to the CSS the Builder Widget generates.
 + `CL-core.js`, `CL-feeds.js` and `CL-feeds-ui.js` were brought in line with the production copies on feeds.library.caltech.edu, and `scripts/CL.js` is again built from the parts (`make scripts/CL.js`, configuration in `scripts/CL-config.js`).
+
+Version 1.0.0
+-------------
+
+This is a major reorginization of the code provide with CL-js. This project was rewritten in TypeScript and split into two modules, CL-core and CL-feeds. The old *-ui.js has be removed from this project.  There is a new project called [CL-web-components](https://software.library.caltech.edu/CL-web-components) which will be providing the user interface functionality previously supplied by CL-js.
+
+The legacy JavaScript (pre-ES6) has been maintained in the "scripts" folder.
 
 Version 0.2.1
 -------------
