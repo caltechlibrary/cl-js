@@ -64,13 +64,34 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
     /* isEPrintsRecord is an interal function, not exported. */
     function isEPrintsRecord(record) {
-        if (record.collection !== undefined &&
-            (record.collection === "CaltechAUTHORS" ||
-                record.collection === "CaltechTHESIS")) {
+        // Removed, RDM is now mapped to EPrint structure.
+        if ((record.collection !== undefined) &&
+            (record.collection === "CaltechTHESIS")) {
             return true;
         }
         if (record.id !== undefined && typeof record.id === "string" &&
             record.id.indexOf("eprint") > -1) {
+            return true;
+        }
+		if (record.eprint_status !== undefined) {
+			return true;
+		}
+        return false;
+    }
+
+    /* isCitationRecord is the citation structure used to aggregate feeds content
+       introduced in feeds v1.6 for recent and people aggregations. */
+    function isCitationRecord(record) {
+        if ((record.collection !== undefined) && 
+			((record.collection === "CaltechAUTHORS") || 
+			  (record.collection === "CaltechDATA"))) {
+			return true;
+		}
+		if ((record.collection_id !== undefined) && 
+			(record.title !== undefined)) {
+            return true;    
+        }
+        if (record.author !== undefined) {
             return true;
         }
         return false;
@@ -112,8 +133,51 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                 if (record.book_title !== undefined && record.book_title !== "") {
                     view.book_title = record.book_title;
                 }
-                /* NOTE: DR-313 we no longer prefer the DOI for link */
-                view.href = record.official_url;
+                if (record.official_url == undefined || record.official_url == '') {
+                    if (record.id != undefined) {
+                        if (record.id.startsWith('https://')) {
+                                view.href = record.id;
+                        } else if (record.type != undefined) {
+                            switch (record.type) {
+                                case 'article':
+                                case 'monograph':
+                                case 'book_section':
+                                case 'publication_preprint':
+                                case 'thesis':
+                                case 'publication_erratum':
+                                case 'conference_item':
+                                case 'publication_workingpaper':
+                                case 'book':
+                                case 'teaching_resource':
+                                case 'other':
+                                case 'patent':
+                                    view.href = 'https://authors.library.caltech.edu' + record.id;
+                                    break;
+                                case 'publication':
+                                case 'collection':
+                                case 'model':
+                                case 'workflow':
+                                case 'video':
+                                case 'image_map':
+                                case 'dataset':
+                                case 'software':
+                                case 'interactive_resource':
+                                case 'image':
+                                case 'other':
+                                    view.href = 'https://data.caltech.edu' + record.id;
+                                    break;
+                                default:
+                                    view.href = 'https://thesis.library.caltech.edu' + record.id;
+                            }
+                            // NOTE: else we skip adding an href to view because we can't figure it out!
+                        }
+                    } else if (record.doi != undefined || record.doi != '') {
+                        view.href = 'https://doi.org/' + record.doi;
+                    }
+                } else {
+                    /* NOTE: DR-313 we no longer prefer the DOI for link */
+                    view.href = record.official_url;
+                }
                 if (record.doi !== undefined && record.doi !== "") {
                     view.doi = record.doi;
                 }
@@ -232,6 +296,77 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                     }
                 }
                 view.description = record.abstract;
+            } else if (isCitationRecord(record)){
+                if (record.author !== undefined) {
+                    record.author.forEach(function(creator, i) {
+                        let display_name = "",
+                            orcid = "",
+                            id = "";
+                        if (creator.family_name !== undefined) {
+                            if (creator.given_name !== undefined) {
+                                display_name = creator.family_name + ", " + creator.given_name;
+                            } else {
+                                display_name = creator.family_name;
+                            }
+                        }
+                        if (creator.clpid !== undefined) {
+                            id = creator.clpid;
+                        }
+                        if (creator.orcid !== undefined) {
+                            orcid = creator.orcid;
+                        }
+                        view.creators.push({
+                            "id": id,
+                            "display_name": display_name,
+                            "orcid": orcid,
+                            "pos": i
+                        });
+                    });
+                 }
+                 view.collection = record.collection;
+                 view.title = record.title;
+                 if (record.book_title !== undefined && record.book_title !== "") {
+                     view.book_title = record.book_title;
+                 }
+                 view.href = record.cite_using_url;
+                 view.description = record.description;
+                 view.pub_date = '(' + record.publication_date.substring(0, 4) + ')';
+                 view.doi = record.doi;
+                 view.pmcid = record.pmcid;
+                 view.resource_type = record.resource_type;
+                 /* number is issue number in Journals, Magazines */
+                 if (record.number !== undefined && record.number !== "") {
+                     view.number = record.number;
+                 }
+                 if (record.series !== undefined && record.series !== "") {
+                     view.series = record.series;
+                 }
+                 /* Removed per DR-273, pages is populated by arxiv imported and in spurious */
+                 if (record.pagerange !== undefined && record.pagerange !== "") {
+                     view.page_range = record.pagerange;
+                 }
+                 if (record.publisher !== undefined && record.publisher !== "") {
+                     view.publisher = record.publisher;
+                 }
+                 if (record.publication !== undefined && record.publication !== "") {
+                     view.publication = record.publication;
+                 }
+                 if (record.issn !== undefined && record.issn !== "") {
+                     view.issn = record.issn;
+                 }
+                 if (record.isbn !== undefined && record.isbn !== "") {
+                     view.isbn = record.isbn;
+                 }
+                 if (record.edition !== undefined && record.edition !== "") {
+                     view.edition = record.edition;
+                 }
+                 if (record.primary_object_url !== undefined) {
+                     view.primary_object = record.primary_object_url;
+                 }
+                 if (record.series !== undefined && record.series !== "") {
+                     view.series = record.series;
+                 }
+                 /*FIXME: citation records don't have primary objects, need to think about that. */
             } else {
                 view.collection = "CaltechDATA";
                 view.title = record.titles[0].title;
@@ -541,7 +676,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                     title.innerHTML = '<em>' + record.title + '</em>';
                     li.appendChild(title);
                 }
-                if (record.book_title !== undefined && record.book_title !== "") {
+                if (show_publication && record.book_title !== undefined && record.book_title !== "") {
                     book_title = document.createElement("span");
                     book_title.classList.add("book-title");
                     book_title.innerHTML = 'In: <em>' + record.book_title + '</em>';

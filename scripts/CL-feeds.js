@@ -30,14 +30,18 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     }
 
     /********************
-     * FeedsBaseURL: this normally should be 
+     * NOTE: FeedsBaseURL: this normally should be 
      *
      *        https://feeds.library.caltech.edu
-     *
-     * It maybe changed to support testing and development 
-     * versions of feeds content.
+     * 
+     * It should be set in CL-config.js. CL-config.js 
+     * is generated from the codemeta.json file in the
+     * Git repository via a Pandoc template and Makefile.
      ********************/
-    CL.FeedsBaseURL = 'https://feeds.library.caltech.edu';
+    if (CL.FeedsBaseURL === undefined) {
+        CL.FeedsBaseURL = '';
+            console.log("WARNING CL.FeedsBaseURL is not set");
+    }
 
     /**
      * getFeed allows you to fetch the raw feed as plain text. 
@@ -64,20 +68,21 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     CL.getPeopleList = function (callbackFn) {
        let self = this,
             url = self.FeedsBaseURL + "/people/people_list.json";
+       console.log("url to people list is ", url);
        this.httpGet(url, "application/json", callbackFn);
     };
     
     /**
-     * CL.getPeopleInfo() fetch the /people/[peopleID]/people.json
+     * CL.getPeopleInfo() fetch the /people/[clpid]/people.json
      * so you can build a list of available feed types (e.g. article, recent/article).
      * and other useful this.
      *
-     * @param peopleID (string, required) e.g. Newman-D-K
+     * @param clpid (string, required) e.g. Newman-D-K
      * @param callbackFn (function, required) is a function that has two parameters - data and error
      */
-    CL.getPeopleInfo = function (peopleID, callbackFn) {
+    CL.getPeopleInfo = function (clpid, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + "/people/" + peopleID + "/people.json";
+            url = self.FeedsBaseURL + "/people/" + clpid + "/people.json";
         this.httpGet(url, "application/json", callbackFn);
     };
 
@@ -119,14 +124,14 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * filters against a list of ids before calling the callback function
      * provided.
      *
-     * @param peopleID - a string identifying the people found in the people URL of feeds
+     * @param clpid - a string identifying the people found in the people URL of feeds
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param idList is a JavaScript list of ids to filter against
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getPeopleCustomJSON = function (peopleID, feedName, idList, callbackFn) {
+    CL.getPeopleCustomJSON = function (clpid, feedName, idList, callbackFn) {
         let self = this, 
-            url = self.FeedsBaseURL + '/people/' + peopleID + 
+            url = self.FeedsBaseURL + '/people/' + clpid + 
             '/' + feedName.toLowerCase() + '.json';
         this.httpGet(url, "application/json", function(object_list, err) {
             if (err != "") {
@@ -189,12 +194,12 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * so you can build a list of available feed types (e.g. article, recent/article).
      * and other useful this.
      *
-     * @param groupID (string, required) e.g. GACIT, COSMOS, Caltech-Library
+     * @param clgid (string, required) e.g. GACIT, COSMOS, Caltech-Library
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getGroupInfo = function (groupID, callbackFn) {
+    CL.getGroupInfo = function (clgid, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + "/groups/" + groupID + "/group.json";
+            url = self.FeedsBaseURL + "/groups/" + clgid + "/group.json";
         this.httpGet(url, "application/json", callbackFn);
     };
 
@@ -203,12 +208,12 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * may include description, aprox_start, aprox_end as well as
      * alternative names.
      *
-     * @param groupID - a string identifying the group like that found in the group URL of feeds
+     * @param clgid - a string identifying the group like that found in the group URL of feeds
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getGroupSummary = function(groupID, callbackFn) {
+    CL.getGroupSummary = function(clgid, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/groups/' + groupID + 
+            url = self.FeedsBaseURL + '/groups/' + clgid + 
             '/group.json';
         this.httpGet(url, "application/json", function(data, err) {
             if (err) {
@@ -239,13 +244,13 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * CL.getGroupInclude() fetches a group based HTML include feed
      * and envokes the callback function provided. 
      *
-     * @param groupID - a string identifying the group like that found in the group URL of feeds
+     * @param clgid - a string identifying the group like that found in the group URL of feeds
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getGroupInclude = function(groupID, feedName, callbackFn) {
+    CL.getGroupInclude = function(clgid, feedName, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/groups/' + groupID + 
+            url = self.FeedsBaseURL + '/groups/' + clgid + 
             '/' + feedName.toLowerCase() + '.include';
         this.httpGet(url, "text/plain", callbackFn);
     };
@@ -254,13 +259,13 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * CL.getGroupJSON() fetches group based JSON feed and envokes 
      * the callback function provided.
      *
-     * @param groupID - a string identifying the group like that found in the group URL of feeds
+     * @param clgid - a string identifying the group like that found in the group URL of feeds
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getGroupJSON = function (groupID, feedName, callbackFn) {
+    CL.getGroupJSON = function (clgid, feedName, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/groups/' + groupID + 
+            url = self.FeedsBaseURL + '/groups/' + clgid + 
             '/' + feedName.toLowerCase() + '.json';
         this.httpGet(url, "application/json", callbackFn);
     };
@@ -270,14 +275,14 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * filters against a list of ids before calling the callback function
      * provided.
      *
-     * @param groupID - a string identifying the group like that found in the group URL of feeds
+     * @param clgid - a string identifying the group like that found in the group URL of feeds
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param idList is a JavaScript list of ids to filter against
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getGroupCustomJSON = function (groupID, feedName, idList, callbackFn) {
+    CL.getGroupCustomJSON = function (clgid, feedName, idList, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/groups/' + groupID + 
+            url = self.FeedsBaseURL + '/groups/' + clgid + 
             '/' + feedName.toLowerCase() + '.json';
         this.httpGet(url, "application/json", function(object_list, err) {
             if (err != "") {
@@ -309,13 +314,13 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * CL.getGroupKeys() fetches group base key list and envokes
      * the callback function provided.
      *
-     * @param groupID - a string identifying the group like that found in the group URL of feeds
+     * @param clgid - a string identifying the group like that found in the group URL of feeds
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getGroupKeys = function(groupID, feedName, callbackFn) {
+    CL.getGroupKeys = function(clgid, feedName, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/groups/' + groupID + 
+            url = self.FeedsBaseURL + '/groups/' + clgid + 
             '/' + feedName.toLowerCase() + '.keys';
         this.httpGet(url, "text/plain", function (data, err) {
             if (err) {
@@ -331,29 +336,55 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * CL.getPersonInclude() fetches person based HTML feed and envokes 
      * the callback function provided.
      *
-     * @param orcid string representation of the ORCID
+     * @param clpid string representation of the ORCID
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getPersonInclude = function (orcid, feedName, callbackFn) {
+    CL.getPersonInclude = function (clpid, feedName, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/person/' + orcid + '/' + feedName.toLowerCase() + '.include';
+            url = self.FeedsBaseURL + '/person/' + clpid + '/' + feedName.toLowerCase() + '.include';
         this.httpGet(url, "text/plain", callbackFn);
     };
 
     /**
      * CL.getPersonJSON() fetches person based JSON feeds and envokes the callback function provided.
      *
-     * @param orcid string representation of the ORCID
+     * @param clpid string representation of the ORCID
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getPersonJSON = function (orcid, feedName, callbackFn) {
+    CL.getPersonJSON = function (clpid, feedName, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/person/' + orcid + '/' + feedName.toLowerCase() + '.json';
+            url = self.FeedsBaseURL + '/person/' + clpid + '/' + feedName.toLowerCase() + '.json';
         this.httpGet(url, "application/json", callbackFn);
     };
 
+
+    /**
+     * CL.getRecentInclude fetches a recent HTML feed and envokes the
+     * callback function provided.
+     *
+     * @param feedName string (e.g. combined, combined_data)
+     * @callbackFn is a function that has two parameters - data and error
+     */
+    CL.getRecentInclude = function (feedName, callbackFn) {
+        let self = this,
+            url = self.FeedsBaseURL + '/recent/' + feedName.toLowerCase() + '.include';
+        this.httpGet(url, "text/plain", callbackFn);
+    };
+
+
+    /**
+     * CL.getRecentJSON() fetch the recent for all repostitories content.
+     *
+     * @param feedName string (e.g. combined, combined_data)
+     * @param callbackFn is a function that has two parameters - data and error
+     */
+    CL.getRecentJSON = function (feedName, callbackFn) {
+        let self = this,
+            url = self.FeedsBaseURL + '/recent/' + feedName.toLowerCase() + '.json';
+        this.httpGet(url, "application/json", callbackFn);
+    };
 
     /* NOTE: we need to update the global CL after adding our methods */
     if (window.CL === undefined) {

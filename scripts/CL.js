@@ -1,3 +1,19 @@
+/* jshint esversion: 6 */
+/*
+ * CL-config.js is the first part of the CL.js bundle. It holds the
+ * configuration the other parts read. On feeds.library.caltech.edu it is
+ * generated from codemeta.json (see CL-config.js.tmpl in the feeds_v1.6
+ * project) and Version is the feeds release, not the CL-js release. This copy
+ * is the default used when building scripts/CL.js in this repository.
+ */
+(function (document, window) {
+    "use strict";
+    /* CL is our containing our configuration for the feeds services */
+    window.CL = {
+    	"Version": "1.0.0",
+	"FeedsBaseURL": "https://feeds.library.caltech.edu"
+    };
+}(document, window));
 /**
  * CL-core.js provides browser side JavaScript access to 
  * Caltech Library resources (e.g. feeds.library.caltech.edu).
@@ -22,17 +38,12 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 /* jshint esversion: 6 */
 (function (document, window) {
     "use strict";
-    /* CL is our root object */
-    let CL = {},
-        Version = 'v0.2.2';
-
-
+    let CL = {};
     if (window.CL === undefined) {
-        window.CL = CL;
+        window.CL = {};
     } else {
-        CL = Object.assign(CL, window.CL);
+        CL = Object.assign({}, window.CL);
     }
-    CL.Version = Version;
 
     /**
      * CL.pipeline() takes a data, error and list of functions as 
@@ -149,10 +160,10 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
          * into a URL object. Handle case of applying a BaseURL prefix
          * if protocol/host is missing */
         if (typeof url === "string") {
-            if (url.startsWith("/") && self.BaseURL !== undefined) {
+            if (url.startsWith("/") && self.FeedsBaseURL !== undefined) {
                 /* NOTE: combined our BaseURL string with url as 
                  * root relative pathname, then re-cast to URL object */
-                url = new URL(self.BaseURL + url);
+                url = new URL(self.FeedsBaseURL + url);
             } else {
                 url = new URL(url);
             }
@@ -530,14 +541,18 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     }
 
     /********************
-     * FeedsBaseURL: this normally should be 
+     * NOTE: FeedsBaseURL: this normally should be 
      *
      *        https://feeds.library.caltech.edu
-     *
-     * It maybe changed to support testing and development 
-     * versions of feeds content.
+     * 
+     * It should be set in CL-config.js. CL-config.js 
+     * is generated from the codemeta.json file in the
+     * Git repository via a Pandoc template and Makefile.
      ********************/
-    CL.FeedsBaseURL = 'https://feeds.library.caltech.edu';
+    if (CL.FeedsBaseURL === undefined) {
+        CL.FeedsBaseURL = '';
+            console.log("WARNING CL.FeedsBaseURL is not set");
+    }
 
     /**
      * getFeed allows you to fetch the raw feed as plain text. 
@@ -564,20 +579,21 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     CL.getPeopleList = function (callbackFn) {
        let self = this,
             url = self.FeedsBaseURL + "/people/people_list.json";
+       console.log("url to people list is ", url);
        this.httpGet(url, "application/json", callbackFn);
     };
     
     /**
-     * CL.getPeopleInfo() fetch the /people/[peopleID]/people.json
+     * CL.getPeopleInfo() fetch the /people/[clpid]/people.json
      * so you can build a list of available feed types (e.g. article, recent/article).
      * and other useful this.
      *
-     * @param peopleID (string, required) e.g. Newman-D-K
+     * @param clpid (string, required) e.g. Newman-D-K
      * @param callbackFn (function, required) is a function that has two parameters - data and error
      */
-    CL.getPeopleInfo = function (peopleID, callbackFn) {
+    CL.getPeopleInfo = function (clpid, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + "/people/" + peopleID + "/people.json";
+            url = self.FeedsBaseURL + "/people/" + clpid + "/people.json";
         this.httpGet(url, "application/json", callbackFn);
     };
 
@@ -619,14 +635,14 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * filters against a list of ids before calling the callback function
      * provided.
      *
-     * @param peopleID - a string identifying the people found in the people URL of feeds
+     * @param clpid - a string identifying the people found in the people URL of feeds
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param idList is a JavaScript list of ids to filter against
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getPeopleCustomJSON = function (peopleID, feedName, idList, callbackFn) {
+    CL.getPeopleCustomJSON = function (clpid, feedName, idList, callbackFn) {
         let self = this, 
-            url = self.FeedsBaseURL + '/people/' + peopleID + 
+            url = self.FeedsBaseURL + '/people/' + clpid + 
             '/' + feedName.toLowerCase() + '.json';
         this.httpGet(url, "application/json", function(object_list, err) {
             if (err != "") {
@@ -689,12 +705,12 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * so you can build a list of available feed types (e.g. article, recent/article).
      * and other useful this.
      *
-     * @param groupID (string, required) e.g. GACIT, COSMOS, Caltech-Library
+     * @param clgid (string, required) e.g. GACIT, COSMOS, Caltech-Library
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getGroupInfo = function (groupID, callbackFn) {
+    CL.getGroupInfo = function (clgid, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + "/groups/" + groupID + "/group.json";
+            url = self.FeedsBaseURL + "/groups/" + clgid + "/group.json";
         this.httpGet(url, "application/json", callbackFn);
     };
 
@@ -703,12 +719,12 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * may include description, aprox_start, aprox_end as well as
      * alternative names.
      *
-     * @param groupID - a string identifying the group like that found in the group URL of feeds
+     * @param clgid - a string identifying the group like that found in the group URL of feeds
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getGroupSummary = function(groupID, callbackFn) {
+    CL.getGroupSummary = function(clgid, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/groups/' + groupID + 
+            url = self.FeedsBaseURL + '/groups/' + clgid + 
             '/group.json';
         this.httpGet(url, "application/json", function(data, err) {
             if (err) {
@@ -739,13 +755,13 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * CL.getGroupInclude() fetches a group based HTML include feed
      * and envokes the callback function provided. 
      *
-     * @param groupID - a string identifying the group like that found in the group URL of feeds
+     * @param clgid - a string identifying the group like that found in the group URL of feeds
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getGroupInclude = function(groupID, feedName, callbackFn) {
+    CL.getGroupInclude = function(clgid, feedName, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/groups/' + groupID + 
+            url = self.FeedsBaseURL + '/groups/' + clgid + 
             '/' + feedName.toLowerCase() + '.include';
         this.httpGet(url, "text/plain", callbackFn);
     };
@@ -754,13 +770,13 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * CL.getGroupJSON() fetches group based JSON feed and envokes 
      * the callback function provided.
      *
-     * @param groupID - a string identifying the group like that found in the group URL of feeds
+     * @param clgid - a string identifying the group like that found in the group URL of feeds
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getGroupJSON = function (groupID, feedName, callbackFn) {
+    CL.getGroupJSON = function (clgid, feedName, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/groups/' + groupID + 
+            url = self.FeedsBaseURL + '/groups/' + clgid + 
             '/' + feedName.toLowerCase() + '.json';
         this.httpGet(url, "application/json", callbackFn);
     };
@@ -770,14 +786,14 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * filters against a list of ids before calling the callback function
      * provided.
      *
-     * @param groupID - a string identifying the group like that found in the group URL of feeds
+     * @param clgid - a string identifying the group like that found in the group URL of feeds
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param idList is a JavaScript list of ids to filter against
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getGroupCustomJSON = function (groupID, feedName, idList, callbackFn) {
+    CL.getGroupCustomJSON = function (clgid, feedName, idList, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/groups/' + groupID + 
+            url = self.FeedsBaseURL + '/groups/' + clgid + 
             '/' + feedName.toLowerCase() + '.json';
         this.httpGet(url, "application/json", function(object_list, err) {
             if (err != "") {
@@ -809,13 +825,13 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * CL.getGroupKeys() fetches group base key list and envokes
      * the callback function provided.
      *
-     * @param groupID - a string identifying the group like that found in the group URL of feeds
+     * @param clgid - a string identifying the group like that found in the group URL of feeds
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getGroupKeys = function(groupID, feedName, callbackFn) {
+    CL.getGroupKeys = function(clgid, feedName, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/groups/' + groupID + 
+            url = self.FeedsBaseURL + '/groups/' + clgid + 
             '/' + feedName.toLowerCase() + '.keys';
         this.httpGet(url, "text/plain", function (data, err) {
             if (err) {
@@ -831,29 +847,55 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
      * CL.getPersonInclude() fetches person based HTML feed and envokes 
      * the callback function provided.
      *
-     * @param orcid string representation of the ORCID
+     * @param clpid string representation of the ORCID
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getPersonInclude = function (orcid, feedName, callbackFn) {
+    CL.getPersonInclude = function (clpid, feedName, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/person/' + orcid + '/' + feedName.toLowerCase() + '.include';
+            url = self.FeedsBaseURL + '/person/' + clpid + '/' + feedName.toLowerCase() + '.include';
         this.httpGet(url, "text/plain", callbackFn);
     };
 
     /**
      * CL.getPersonJSON() fetches person based JSON feeds and envokes the callback function provided.
      *
-     * @param orcid string representation of the ORCID
+     * @param clpid string representation of the ORCID
      * @param feedName string (e.g. combined, article, book, monograph)
      * @param callbackFn is a function that has two parameters - data and error
      */
-    CL.getPersonJSON = function (orcid, feedName, callbackFn) {
+    CL.getPersonJSON = function (clpid, feedName, callbackFn) {
         let self = this,
-            url = self.FeedsBaseURL + '/person/' + orcid + '/' + feedName.toLowerCase() + '.json';
+            url = self.FeedsBaseURL + '/person/' + clpid + '/' + feedName.toLowerCase() + '.json';
         this.httpGet(url, "application/json", callbackFn);
     };
 
+
+    /**
+     * CL.getRecentInclude fetches a recent HTML feed and envokes the
+     * callback function provided.
+     *
+     * @param feedName string (e.g. combined, combined_data)
+     * @callbackFn is a function that has two parameters - data and error
+     */
+    CL.getRecentInclude = function (feedName, callbackFn) {
+        let self = this,
+            url = self.FeedsBaseURL + '/recent/' + feedName.toLowerCase() + '.include';
+        this.httpGet(url, "text/plain", callbackFn);
+    };
+
+
+    /**
+     * CL.getRecentJSON() fetch the recent for all repostitories content.
+     *
+     * @param feedName string (e.g. combined, combined_data)
+     * @param callbackFn is a function that has two parameters - data and error
+     */
+    CL.getRecentJSON = function (feedName, callbackFn) {
+        let self = this,
+            url = self.FeedsBaseURL + '/recent/' + feedName.toLowerCase() + '.json';
+        this.httpGet(url, "application/json", callbackFn);
+    };
 
     /* NOTE: we need to update the global CL after adding our methods */
     if (window.CL === undefined) {
@@ -927,13 +969,34 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
     /* isEPrintsRecord is an interal function, not exported. */
     function isEPrintsRecord(record) {
-        if (record.collection !== undefined &&
-            (record.collection === "CaltechAUTHORS" ||
-                record.collection === "CaltechTHESIS")) {
+        // Removed, RDM is now mapped to EPrint structure.
+        if ((record.collection !== undefined) &&
+            (record.collection === "CaltechTHESIS")) {
             return true;
         }
         if (record.id !== undefined && typeof record.id === "string" &&
             record.id.indexOf("eprint") > -1) {
+            return true;
+        }
+		if (record.eprint_status !== undefined) {
+			return true;
+		}
+        return false;
+    }
+
+    /* isCitationRecord is the citation structure used to aggregate feeds content
+       introduced in feeds v1.6 for recent and people aggregations. */
+    function isCitationRecord(record) {
+        if ((record.collection !== undefined) && 
+			((record.collection === "CaltechAUTHORS") || 
+			  (record.collection === "CaltechDATA"))) {
+			return true;
+		}
+		if ((record.collection_id !== undefined) && 
+			(record.title !== undefined)) {
+            return true;    
+        }
+        if (record.author !== undefined) {
             return true;
         }
         return false;
@@ -975,8 +1038,51 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                 if (record.book_title !== undefined && record.book_title !== "") {
                     view.book_title = record.book_title;
                 }
-                /* NOTE: DR-313 we no longer prefer the DOI for link */
-                view.href = record.official_url;
+                if (record.official_url == undefined || record.official_url == '') {
+                    if (record.id != undefined) {
+                        if (record.id.startsWith('https://')) {
+                                view.href = record.id;
+                        } else if (record.type != undefined) {
+                            switch (record.type) {
+                                case 'article':
+                                case 'monograph':
+                                case 'book_section':
+                                case 'publication_preprint':
+                                case 'thesis':
+                                case 'publication_erratum':
+                                case 'conference_item':
+                                case 'publication_workingpaper':
+                                case 'book':
+                                case 'teaching_resource':
+                                case 'other':
+                                case 'patent':
+                                    view.href = 'https://authors.library.caltech.edu' + record.id;
+                                    break;
+                                case 'publication':
+                                case 'collection':
+                                case 'model':
+                                case 'workflow':
+                                case 'video':
+                                case 'image_map':
+                                case 'dataset':
+                                case 'software':
+                                case 'interactive_resource':
+                                case 'image':
+                                case 'other':
+                                    view.href = 'https://data.caltech.edu' + record.id;
+                                    break;
+                                default:
+                                    view.href = 'https://thesis.library.caltech.edu' + record.id;
+                            }
+                            // NOTE: else we skip adding an href to view because we can't figure it out!
+                        }
+                    } else if (record.doi != undefined || record.doi != '') {
+                        view.href = 'https://doi.org/' + record.doi;
+                    }
+                } else {
+                    /* NOTE: DR-313 we no longer prefer the DOI for link */
+                    view.href = record.official_url;
+                }
                 if (record.doi !== undefined && record.doi !== "") {
                     view.doi = record.doi;
                 }
@@ -1095,6 +1201,77 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                     }
                 }
                 view.description = record.abstract;
+            } else if (isCitationRecord(record)){
+                if (record.author !== undefined) {
+                    record.author.forEach(function(creator, i) {
+                        let display_name = "",
+                            orcid = "",
+                            id = "";
+                        if (creator.family_name !== undefined) {
+                            if (creator.given_name !== undefined) {
+                                display_name = creator.family_name + ", " + creator.given_name;
+                            } else {
+                                display_name = creator.family_name;
+                            }
+                        }
+                        if (creator.clpid !== undefined) {
+                            id = creator.clpid;
+                        }
+                        if (creator.orcid !== undefined) {
+                            orcid = creator.orcid;
+                        }
+                        view.creators.push({
+                            "id": id,
+                            "display_name": display_name,
+                            "orcid": orcid,
+                            "pos": i
+                        });
+                    });
+                 }
+                 view.collection = record.collection;
+                 view.title = record.title;
+                 if (record.book_title !== undefined && record.book_title !== "") {
+                     view.book_title = record.book_title;
+                 }
+                 view.href = record.cite_using_url;
+                 view.description = record.description;
+                 view.pub_date = '(' + record.publication_date.substring(0, 4) + ')';
+                 view.doi = record.doi;
+                 view.pmcid = record.pmcid;
+                 view.resource_type = record.resource_type;
+                 /* number is issue number in Journals, Magazines */
+                 if (record.number !== undefined && record.number !== "") {
+                     view.number = record.number;
+                 }
+                 if (record.series !== undefined && record.series !== "") {
+                     view.series = record.series;
+                 }
+                 /* Removed per DR-273, pages is populated by arxiv imported and in spurious */
+                 if (record.pagerange !== undefined && record.pagerange !== "") {
+                     view.page_range = record.pagerange;
+                 }
+                 if (record.publisher !== undefined && record.publisher !== "") {
+                     view.publisher = record.publisher;
+                 }
+                 if (record.publication !== undefined && record.publication !== "") {
+                     view.publication = record.publication;
+                 }
+                 if (record.issn !== undefined && record.issn !== "") {
+                     view.issn = record.issn;
+                 }
+                 if (record.isbn !== undefined && record.isbn !== "") {
+                     view.isbn = record.isbn;
+                 }
+                 if (record.edition !== undefined && record.edition !== "") {
+                     view.edition = record.edition;
+                 }
+                 if (record.primary_object_url !== undefined) {
+                     view.primary_object = record.primary_object_url;
+                 }
+                 if (record.series !== undefined && record.series !== "") {
+                     view.series = record.series;
+                 }
+                 /*FIXME: citation records don't have primary objects, need to think about that. */
             } else {
                 view.collection = "CaltechDATA";
                 view.title = record.titles[0].title;
@@ -1404,7 +1581,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                     title.innerHTML = '<em>' + record.title + '</em>';
                     li.appendChild(title);
                 }
-                if (record.book_title !== undefined && record.book_title !== "") {
+                if (show_publication && record.book_title !== undefined && record.book_title !== "") {
                     book_title = document.createElement("span");
                     book_title.classList.add("book-title");
                     book_title.innerHTML = 'In: <em>' + record.book_title + '</em>';
@@ -1577,6 +1754,24 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 /*jshint esversion: 6 */
+/*
+ * CL-doi-media.js can be used on its own or as part of the CL.js bundle.
+ *
+ * Declarative use (recommended, works with <script defer> and needs no
+ * inline JavaScript):
+ *
+ *   <div data-doi-video="10.22002/D1.1099"></div>
+ *
+ * Optional attributes: data-doi-video-item (index into the DOI's media list,
+ * default is the first video), data-doi-video-width (default 640) and
+ * data-doi-video-height (default 480). Elements are rendered when the page
+ * has finished parsing, or immediately if it already has. Call
+ * CL.doi_video_init() to render elements added to the page later.
+ *
+ * Programmatic use (still supported):
+ *
+ *   CL.doi_video_player(elem, doi, item_no, width, height);
+ */
 (function(document, window) {
     'use strict';
 
@@ -1587,67 +1782,151 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
         CL = Object.assign({}, window.CL);
     }
 
-    function getDoiMediaType(obj) {
-        if ('attributes' in obj && 'mediaType' in obj.attributes) {
-            return obj.attributes.mediaType;
-        }
-        return '';
+    /* normalizeDoi accepts "10.x/y", "doi:10.x/y" or "https://doi.org/10.x/y" */
+    function normalizeDoi(doi) {
+        return String(doi).trim()
+            .replace(/^(https?:\/\/)?(dx\.)?doi\.org\//i, '')
+            .replace(/^doi:/i, '');
     }
 
-    function getDoiMediaURL(obj) {
-        if ('attributes' in obj && 'url' in obj.attributes) {
-            return obj.attributes.url;
-        }
-        return '';
+    function isVideo(media_type) {
+        return String(media_type).toLowerCase().startsWith('video/');
     }
 
+    /* doi_media_list retrieves [{media_url, media_type}, ...] for a DOI */
+    CL.doi_media_list = function (doi, fnCallback) {
+        let self = this,
+            doi_url = 'https://api.datacite.org/dois/' + encodeURI(normalizeDoi(doi)) + '/media';
+        self.httpGet(doi_url, "application/json", function(data, err) {
+            if (err) {
+                return fnCallback([], err);
+            }
+            if (data && 'data' in data && Array.isArray(data.data)) {
+                return fnCallback(data.data.map(function(obj) {
+                    let attr = obj.attributes || {};
+                    return {
+                        "media_url": attr.url || '',
+                        "media_type": attr.mediaType || ''
+                    };
+                }), '');
+            }
+            return fnCallback([], '');
+        });
+    };
 
     CL.doi_media = function (doi, item_no, fnRenderCallback) {
-        let self = this,
-            doi_url = 'https://api.datacite.org/dois/' + doi + '/media';
-        self.httpGet(doi_url, "application/json", function(data, err) {
+        let self = this;
+        self.doi_media_list(doi, function(list, err) {
             if (err) {
                 return fnRenderCallback({}, err);
             }
-            if ('data' in data && Array.isArray(data.data) && data.data.length > item_no) {
-                let media_url = getDoiMediaURL(data.data[item_no]),
-                    media_type = getDoiMediaType(data.data[item_no]),
-                    err = '';
-                if (media_url === '') {
+            if (list.length > item_no) {
+                let item = list[item_no];
+                err = '';
+                if (item.media_url === '') {
                     err += ' missing url';
                 }
-                if (media_type === '') {
+                if (item.media_type === '') {
                     err += ' missing media type';
                 }
-                return fnRenderCallback({"media_url": media_url, "media_type": media_type}, err);
+                return fnRenderCallback(item, err);
             }
             return fnRenderCallback({}, 'No media found for ' + doi);
         });
     };
 
+    /*
+     * doi_video_player renders a native HTML5 video player in elem. If
+     * item_no is undefined the first video in the DOI's media list is used.
+     * Messages are always inserted as text, never as HTML.
+     */
     CL.doi_video_player = function(elem, doi, item_no, width = 640, height = 480) {
         let self = this;
-        if (item_no === undefined) {
-            item_no = 0;
+        function fail(msg) {
+            elem.textContent = 'Could not render ' + doi + ', ' + msg;
         }
-        self.doi_media(doi, item_no, function(obj, err) {
+        self.doi_media_list(doi, function(list, err) {
             if (err) {
-                elem.innerHTML = `Could not render ${doi}, ${err}`;
-                return;
+                return fail(err);
             }
-            elem.innerHTML = `<link href="https://vjs.zencdn.net/7.5.5/video-js.css" rel="stylesheet">
-<script src="https://vjs.zencdn.net/7.5.5/video.js"></script>
-<!-- If you'd like to support IE8 -->
-<script src="https://vjs.zencdn.net/ie8/1.1.2/videojs-ie8.min.js"></script>
-
-<video class="video-js" controls preload="auto" width="${width}" height="${height}" data-setup="{}">
-    <source src="${obj.media_url}" type='${obj.media_type}'>
-    <p class="vjs-no-js">
-      To view this video please enable JavaScript, and consider upgrading to a web browser that
-      <a href="http://videojs.com/html5-video-support/" target="_blank">supports HTML5 video</a>
-    </p>
-</video>`;
+            let item;
+            if (item_no === undefined) {
+                item = list.find(function(m) { return isVideo(m.media_type); });
+                if (item === undefined) {
+                    return fail('no video media found');
+                }
+            } else {
+                item = list[item_no];
+                if (item === undefined) {
+                    return fail('no media found for item ' + item_no);
+                }
+                if (item.media_url === '' || item.media_type === '') {
+                    return fail('missing url or media type');
+                }
+                if (!isVideo(item.media_type)) {
+                    return fail('item ' + item_no + ' is ' + item.media_type + ', not a video');
+                }
+            }
+            let video = document.createElement('video'),
+                source = document.createElement('source'),
+                note = document.createElement('p');
+            video.controls = true;
+            video.preload = 'metadata';
+            video.width = width;
+            video.height = height;
+            source.src = item.media_url;
+            source.type = item.media_type;
+            note.textContent = 'This video cannot be played in your browser. ';
+            /*
+             * CaltechDATA answers a file request with a redirect to a signed
+             * storage link that is only good for about a minute, yet that
+             * redirect is marked cacheable for hours. A browser holding a
+             * stale redirect fails here, so on the first failure retry once
+             * with a unique query string to get a fresh redirect.
+             */
+            let retried = false;
+            source.addEventListener('error', function() {
+                if (retried) {
+                    return fail('the media could not be loaded from ' + item.media_url);
+                }
+                retried = true;
+                source.src = item.media_url +
+                    (item.media_url.indexOf('?') === -1 ? '?' : '&') +
+                    'cl-retry=' + Date.now();
+                video.load();
+            });
+            video.appendChild(source);
+            video.appendChild(note);
+            elem.textContent = '';
+            elem.appendChild(video);
         });
+    };
+
+    /*
+     * doi_video_init renders every element under root (default: the whole
+     * document) that has a data-doi-video attribute. Elements are only
+     * rendered once. Returns the number of elements started.
+     */
+    CL.doi_video_init = function(root) {
+        let nodes = (root || document).querySelectorAll('[data-doi-video]'),
+            started = 0;
+        function num(s, fallback) {
+            let n = parseInt(s, 10);
+            return isNaN(n) ? fallback : n;
+        }
+        for (let i = 0; i < nodes.length; i++) {
+            let node = nodes[i], ds = node.dataset;
+            if (ds.doiVideoReady === 'true' || !ds.doiVideo) {
+                continue;
+            }
+            ds.doiVideoReady = 'true';
+            window.CL.doi_video_player(node, ds.doiVideo,
+                num(ds.doiVideoItem, undefined),
+                num(ds.doiVideoWidth, 640),
+                num(ds.doiVideoHeight, 480));
+            started++;
+        }
+        return started;
     };
 
     /* NOTE: we need to update the global CL after adding our methods */
@@ -1655,4 +1934,13 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
         window.CL = {};
     }
     window.CL = Object.assign(window.CL, CL);
+
+    /* Render declarative players, tolerating <script defer> and async loading */
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            window.CL.doi_video_init(document);
+        });
+    } else {
+        window.CL.doi_video_init(document);
+    }
 }(document, window));

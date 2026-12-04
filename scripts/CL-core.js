@@ -22,17 +22,12 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 /* jshint esversion: 6 */
 (function (document, window) {
     "use strict";
-    /* CL is our root object */
-    let CL = {},
-        Version = 'v0.2.2';
-
-
+    let CL = {};
     if (window.CL === undefined) {
-        window.CL = CL;
+        window.CL = {};
     } else {
-        CL = Object.assign(CL, window.CL);
+        CL = Object.assign({}, window.CL);
     }
-    CL.Version = Version;
 
     /**
      * CL.pipeline() takes a data, error and list of functions as 
@@ -149,10 +144,10 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
          * into a URL object. Handle case of applying a BaseURL prefix
          * if protocol/host is missing */
         if (typeof url === "string") {
-            if (url.startsWith("/") && self.BaseURL !== undefined) {
+            if (url.startsWith("/") && self.FeedsBaseURL !== undefined) {
                 /* NOTE: combined our BaseURL string with url as 
                  * root relative pathname, then re-cast to URL object */
-                url = new URL(self.BaseURL + url);
+                url = new URL(self.FeedsBaseURL + url);
             } else {
                 url = new URL(url);
             }

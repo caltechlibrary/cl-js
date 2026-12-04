@@ -41,11 +41,18 @@ ifeq ($(OS), Windows)
 	EXT = .exe
 endif
 
-build: version.ts $(PROGRAMS) CITATION.cff man
+build: version.ts $(PROGRAMS) CITATION.cff man scripts/CL.js
 	deno task build
 
 version.ts: .FORCE
 	cmt codemeta.json version.ts
+
+# scripts/CL.js is the legacy (pre-ES6) bundle. The order matches
+# make_static in the feeds_v1.6 project's make_site.bash.
+LEGACY_PARTS = scripts/CL-config.js scripts/CL-core.js scripts/CL-ui.js scripts/CL-feeds.js scripts/CL-feeds-ui.js scripts/CL-doi-media.js
+
+scripts/CL.js: $(LEGACY_PARTS)
+	cat $(LEGACY_PARTS) >scripts/CL.js
 
 hash: .FORCE
 	git log --pretty=format:'%h' -n 1
@@ -72,7 +79,7 @@ CITATION.cff: codemeta.json
 	cmt codemeta.json CITATION.cff
 
 test: $(PACKAGE)
-	deno test
+	deno task test
 
 website: clean-website .FORCE
 	make -f website.mak
