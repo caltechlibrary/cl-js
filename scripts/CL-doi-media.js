@@ -18,6 +18,24 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 /*jshint esversion: 6 */
+/*
+ * CL-doi-media.js can be used on its own or as part of the CL.js bundle.
+ *
+ * Declarative use (recommended, works with <script defer> and needs no
+ * inline JavaScript):
+ *
+ *   <div data-doi-video="10.22002/D1.1099"></div>
+ *
+ * Optional attributes: data-doi-video-item (index into the DOI's media list,
+ * default is the first video), data-doi-video-width (default 640) and
+ * data-doi-video-height (default 480). Elements are rendered when the page
+ * has finished parsing, or immediately if it already has. Call
+ * CL.doi_video_init() to render elements added to the page later.
+ *
+ * Programmatic use (still supported):
+ *
+ *   CL.doi_video_player(elem, doi, item_no, width, height);
+ */
 (function(document, window) {
     'use strict';
 
@@ -28,67 +46,151 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
         CL = Object.assign({}, window.CL);
     }
 
-    function getDoiMediaType(obj) {
-        if ('attributes' in obj && 'mediaType' in obj.attributes) {
-            return obj.attributes.mediaType;
-        }
-        return '';
+    /* normalizeDoi accepts "10.x/y", "doi:10.x/y" or "https://doi.org/10.x/y" */
+    function normalizeDoi(doi) {
+        return String(doi).trim()
+            .replace(/^(https?:\/\/)?(dx\.)?doi\.org\//i, '')
+            .replace(/^doi:/i, '');
     }
 
-    function getDoiMediaURL(obj) {
-        if ('attributes' in obj && 'url' in obj.attributes) {
-            return obj.attributes.url;
-        }
-        return '';
+    function isVideo(media_type) {
+        return String(media_type).toLowerCase().startsWith('video/');
     }
 
+    /* doi_media_list retrieves [{media_url, media_type}, ...] for a DOI */
+    CL.doi_media_list = function (doi, fnCallback) {
+        let self = this,
+            doi_url = 'https://api.datacite.org/dois/' + encodeURI(normalizeDoi(doi)) + '/media';
+        self.httpGet(doi_url, "application/json", function(data, err) {
+            if (err) {
+                return fnCallback([], err);
+            }
+            if (data && 'data' in data && Array.isArray(data.data)) {
+                return fnCallback(data.data.map(function(obj) {
+                    let attr = obj.attributes || {};
+                    return {
+                        "media_url": attr.url || '',
+                        "media_type": attr.mediaType || ''
+                    };
+                }), '');
+            }
+            return fnCallback([], '');
+        });
+    };
 
     CL.doi_media = function (doi, item_no, fnRenderCallback) {
-        let self = this,
-            doi_url = 'https://api.datacite.org/dois/' + doi + '/media';
-        self.httpGet(doi_url, "application/json", function(data, err) {
+        let self = this;
+        self.doi_media_list(doi, function(list, err) {
             if (err) {
                 return fnRenderCallback({}, err);
             }
-            if ('data' in data && Array.isArray(data.data) && data.data.length > item_no) {
-                let media_url = getDoiMediaURL(data.data[item_no]),
-                    media_type = getDoiMediaType(data.data[item_no]),
-                    err = '';
-                if (media_url === '') {
+            if (list.length > item_no) {
+                let item = list[item_no];
+                err = '';
+                if (item.media_url === '') {
                     err += ' missing url';
                 }
-                if (media_type === '') {
+                if (item.media_type === '') {
                     err += ' missing media type';
                 }
-                return fnRenderCallback({"media_url": media_url, "media_type": media_type}, err);
+                return fnRenderCallback(item, err);
             }
             return fnRenderCallback({}, 'No media found for ' + doi);
         });
     };
 
+    /*
+     * doi_video_player renders a native HTML5 video player in elem. If
+     * item_no is undefined the first video in the DOI's media list is used.
+     * Messages are always inserted as text, never as HTML.
+     */
     CL.doi_video_player = function(elem, doi, item_no, width = 640, height = 480) {
         let self = this;
-        if (item_no === undefined) {
-            item_no = 0;
+        function fail(msg) {
+            elem.textContent = 'Could not render ' + doi + ', ' + msg;
         }
-        self.doi_media(doi, item_no, function(obj, err) {
+        self.doi_media_list(doi, function(list, err) {
             if (err) {
-                elem.innerHTML = `Could not render ${doi}, ${err}`;
-                return;
+                return fail(err);
             }
-            elem.innerHTML = `<link href="https://vjs.zencdn.net/7.5.5/video-js.css" rel="stylesheet">
-<script src="https://vjs.zencdn.net/7.5.5/video.js"></script>
-<!-- If you'd like to support IE8 -->
-<script src="https://vjs.zencdn.net/ie8/1.1.2/videojs-ie8.min.js"></script>
-
-<video class="video-js" controls preload="auto" width="${width}" height="${height}" data-setup="{}">
-    <source src="${obj.media_url}" type='${obj.media_type}'>
-    <p class="vjs-no-js">
-      To view this video please enable JavaScript, and consider upgrading to a web browser that
-      <a href="http://videojs.com/html5-video-support/" target="_blank">supports HTML5 video</a>
-    </p>
-</video>`;
+            let item;
+            if (item_no === undefined) {
+                item = list.find(function(m) { return isVideo(m.media_type); });
+                if (item === undefined) {
+                    return fail('no video media found');
+                }
+            } else {
+                item = list[item_no];
+                if (item === undefined) {
+                    return fail('no media found for item ' + item_no);
+                }
+                if (item.media_url === '' || item.media_type === '') {
+                    return fail('missing url or media type');
+                }
+                if (!isVideo(item.media_type)) {
+                    return fail('item ' + item_no + ' is ' + item.media_type + ', not a video');
+                }
+            }
+            let video = document.createElement('video'),
+                source = document.createElement('source'),
+                note = document.createElement('p');
+            video.controls = true;
+            video.preload = 'metadata';
+            video.width = width;
+            video.height = height;
+            source.src = item.media_url;
+            source.type = item.media_type;
+            note.textContent = 'This video cannot be played in your browser. ';
+            /*
+             * CaltechDATA answers a file request with a redirect to a signed
+             * storage link that is only good for about a minute, yet that
+             * redirect is marked cacheable for hours. A browser holding a
+             * stale redirect fails here, so on the first failure retry once
+             * with a unique query string to get a fresh redirect.
+             */
+            let retried = false;
+            source.addEventListener('error', function() {
+                if (retried) {
+                    return fail('the media could not be loaded from ' + item.media_url);
+                }
+                retried = true;
+                source.src = item.media_url +
+                    (item.media_url.indexOf('?') === -1 ? '?' : '&') +
+                    'cl-retry=' + Date.now();
+                video.load();
+            });
+            video.appendChild(source);
+            video.appendChild(note);
+            elem.textContent = '';
+            elem.appendChild(video);
         });
+    };
+
+    /*
+     * doi_video_init renders every element under root (default: the whole
+     * document) that has a data-doi-video attribute. Elements are only
+     * rendered once. Returns the number of elements started.
+     */
+    CL.doi_video_init = function(root) {
+        let nodes = (root || document).querySelectorAll('[data-doi-video]'),
+            started = 0;
+        function num(s, fallback) {
+            let n = parseInt(s, 10);
+            return isNaN(n) ? fallback : n;
+        }
+        for (let i = 0; i < nodes.length; i++) {
+            let node = nodes[i], ds = node.dataset;
+            if (ds.doiVideoReady === 'true' || !ds.doiVideo) {
+                continue;
+            }
+            ds.doiVideoReady = 'true';
+            window.CL.doi_video_player(node, ds.doiVideo,
+                num(ds.doiVideoItem, undefined),
+                num(ds.doiVideoWidth, 640),
+                num(ds.doiVideoHeight, 480));
+            started++;
+        }
+        return started;
     };
 
     /* NOTE: we need to update the global CL after adding our methods */
@@ -96,4 +198,13 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
         window.CL = {};
     }
     window.CL = Object.assign(window.CL, CL);
+
+    /* Render declarative players, tolerating <script defer> and async loading */
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            window.CL.doi_video_init(document);
+        });
+    } else {
+        window.CL.doi_video_init(document);
+    }
 }(document, window));

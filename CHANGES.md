@@ -8,6 +8,17 @@ This is a major reorginization of the code provide with CL-js. This project was 
 
 The legacy JavaScript (pre-ES6) has been maintained in the "scripts" folder.
 
+### Legacy scripts/CL-doi-media.js
+
++ Added a declarative mode. An element with a `data-doi-video` attribute (plus optional `data-doi-video-item`, `data-doi-video-width` and `data-doi-video-height`) is rendered as a player when the page has finished loading, so no inline script is needed and `<script defer>` works. `CL.doi_video_init()` renders elements added later.
++ `CL.doi_video_player()` now builds a native HTML5 `<video controls>` with DOM calls instead of assigning `innerHTML`; the video.js CDN scripts it tried to load via `innerHTML` never ran and are no longer referenced.
++ `CL.doi_video_player()` with no item number plays the first `video/*` entry rather than entry 0. An explicit item that is not a video, or a DOI with no video media, gives a readable message.
++ Error messages are inserted as text, never as HTML.
++ DOIs may be given as `doi:10.x/y` or `https://doi.org/10.x/y`.
++ A player retries once with a cache-busting query string when its media fails to load. CaltechDATA redirects file requests to signed storage links that expire in about a minute but marks the redirect cacheable for four hours, so browsers can end up holding a dead link.
++ Fixed the DOI media test to expect the current CaltechDATA (InvenioRDM) file URL.
++ Added `CL-doi-media_test.ts` (offline, `deno task CL-doi-media_test.ts`).
+
 Version 0.2.1
 -------------
 

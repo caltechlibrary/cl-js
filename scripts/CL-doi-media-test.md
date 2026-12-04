@@ -48,7 +48,7 @@ function testDoiMedia(tests, err) {
     let doi = '10.22002/D1.1281',
         item_no = 0,
         elem = document.createElement("div"),
-        expected_url = 'https://data.caltech.edu/tindfiles/serve/feff786e-1123-4e7b-ac8e-29a365d6bc9f/',
+        expected_url = 'https://data.caltech.edu/records/52npd-bwt23/files/Evolution%20of%20dynamic%20friction.mp4',
         expected_type = 'video/mp4';
     CL.doi_media(doi, item_no, function(obj, err) {
         if (err) {

@@ -14,9 +14,10 @@
 	"build": "deno task compile ; deno task bundle",
     "compile": "deno run --allow-read --allow-write --allow-env build.ts",
 	"bundle": "deno run --allow-read --allow-write --allow-env bundle.ts",
-    "test": "deno task CL-core_test.ts ; deno task CL-feeds_test.ts",
+    "test": "deno task CL-core_test.ts ; deno task CL-feeds_test.ts ; deno task CL-doi-media_test.ts",
     "CL-core_test.ts": "deno test --allow-net CL-core_test.ts",
-    "CL-feeds_test.ts": "deno test --allow-net CL-feeds_test.ts"
+    "CL-feeds_test.ts": "deno test --allow-net CL-feeds_test.ts",
+    "CL-doi-media_test.ts": "deno test --allow-read CL-doi-media_test.ts"
   },
   "imports": {
     "@deno/emit": "jsr:@deno/emit@^0.46.0",
