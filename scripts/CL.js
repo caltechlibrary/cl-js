@@ -1510,7 +1510,12 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
                         parent_element.classList.add(css_prefix);
                         year_jump_list.classList.add("jump-list");
                     }
-                    /* Add link to jump list */
+                    /* Add link to jump list. NOTE: links need whitespace
+                     * between them, otherwise a long list of years has no
+                     * place to wrap (issue #6). */
+                    if (year_heading !== "") {
+                        year_jump_list.append(document.createTextNode(" "));
+                    }
                     year_heading = current_year;
                     a = document.createElement("a");
                     a.classList.add("jump-list-label");

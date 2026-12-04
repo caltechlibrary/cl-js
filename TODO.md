@@ -31,7 +31,7 @@ Someday, Maybe
 
           + MDN site on Web Components: https://developer.mozilla.org/en-US/docs/Web/Web_Components
           + MDN site on Web Templates: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template
-- [ ] issue #6 Issue with year header wrapping
+- [x] issue #6 Issue with year header wrapping (fixed: whitespace between jump list links; ul/li for accessibility deferred, it needs matching Builder Widget CSS)
       If a patron has a long publication history, the year header overflows. Example: http://www.bellanplasmagroup.caltech.edu/publications/index.html
 
       Tommy took a look and identified that there isn't any white space between the elements, which makes them not wrap correctly. He also mentioned that using list items instead of bare links will be better for accessibility, since screen readers allow people to navigate through lists very quickly, whereas many bare links are more difficult.

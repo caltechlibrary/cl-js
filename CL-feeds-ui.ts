@@ -267,6 +267,11 @@ export const CLFeedsUI: CLType = {
                         parent_element.classList.add(css_prefix);
                         year_jump_list.classList.add("jump-list");
                     }
+                    // Links need whitespace between them, otherwise a long list
+                    // of years has no place to wrap (issue #6).
+                    if (year_heading) {
+                        year_jump_list.append(document.createTextNode(" "));
+                    }
                     year_heading = current_year;
                     const a = document.createElement("a");
                     a.classList.add("jump-list-label");

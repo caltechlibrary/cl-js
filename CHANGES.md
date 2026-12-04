@@ -22,6 +22,7 @@ The legacy JavaScript (pre-ES6) has been maintained in the "scripts" folder.
 ### Legacy scripts, other changes
 
 + Issue #3: the search widget's generated code set `cl.BaseURL`, which nothing read. It now sets `cl.FeedsBaseURL`, the property the feeds functions use: the production feeds site normally, or the page's own origin in developer mode (e.g. a test bucket). `CL.httpPost` now uses `FeedsBaseURL` as well, so no script uses `BaseURL`.
++ Issue #6: the year jump list in `CL-feeds-ui.js` (and the `CL-feeds-ui.ts` port) appended its links with nothing between them, so a long publication history could not wrap and ran off the page. A space is now inserted between the links. Class names and markup are unchanged, so existing embed CSS keeps working. Turning the list into a `ul`/`li` for accessibility is left for later because it would need matching changes to the CSS the Builder Widget generates.
 + `CL-core.js`, `CL-feeds.js` and `CL-feeds-ui.js` were brought in line with the production copies on feeds.library.caltech.edu, and `scripts/CL.js` is again built from the parts (`make scripts/CL.js`, configuration in `scripts/CL-config.js`).
 
 Version 0.2.1
